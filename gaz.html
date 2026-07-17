@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>MonGaz — Suivi de consommation</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MonGaz">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================== SPLASH ============================== -->
+<div id="splash">
+  <img src="images/logo.svg" alt="MonGaz" class="splash-logo">
+  <div class="splash-title">MonGaz</div>
+  <div class="splash-sub">Suivi intelligent de consommation</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- ============================== CONNEXION ============================== -->
+<div id="authScreen">
+  <div class="auth-card">
+    <img src="images/logo.svg" alt="MonGaz" class="auth-logo">
+    <h1>Bienvenue sur MonGaz</h1>
+    <p class="lead">Créez votre profil pour commencer le suivi de votre bouteille de gaz.</p>
+
+    <form id="authForm" novalidate>
+      <div class="field" id="fNom">
+        <label for="inNom">Nom</label>
+        <input id="inNom" type="text" placeholder="Traoré" autocomplete="family-name">
+        <div class="field-error">Veuillez entrer votre nom.</div>
+      </div>
+      <div class="field" id="fPrenom">
+        <label for="inPrenom">Prénom</label>
+        <input id="inPrenom" type="text" placeholder="Kadi" autocomplete="given-name">
+        <div class="field-error">Veuillez entrer votre prénom.</div>
+      </div>
+      <div class="field" id="fTel">
+        <label for="inTel">Téléphone</label>
+        <input id="inTel" type="tel" placeholder="07 00 00 00 00" autocomplete="tel">
+        <div class="field-error">Numéro invalide (10 chiffres attendus).</div>
+      </div>
+      <div class="field" id="fMarqueGaz">
+        <label for="inMarqueGaz">Marque de gaz</label>
+        <select id="inMarqueGaz">
+          <option value="" disabled selected>Sélectionnez votre marque de gaz</option>
+          <option value="petroci">Petroci</option>
+          <option value="oryx">Oryx Gaz</option>
+          <option value="salam">Salam Gaz</option>
+          <option value="petro_ivoire">Pétro Ivoire</option>
+          <option value="royal">Royal Gaz</option>
+          <option value="total">Total Gaz</option>
+          <option value="shell">Shell Gaz</option>
+          <option value="autre">Autre</option>
+        </select>
+        <div class="field-error">Veuillez sélectionner la marque de votre gaz.</div>
+      </div>
+      <div class="field" id="fCapaciteGaz">
+        <label for="inCapaciteGaz">Capacité de la bouteille</label>
+        <select id="inCapaciteGaz">
+          <option value="" disabled selected>Sélectionnez la capacité</option>
+          <option value="6">6 kg</option>
+          <option value="12.5">12,5 kg</option>
+          <option value="28">28 kg</option>
+        </select>
+        <div class="field-error">Veuillez sélectionner la capacité de votre bouteille.</div>
+      </div>
+      <button type="submit" class="btn btn-primary">Continuer</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================== APP ============================== -->
+<div id="app">
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="images/logo.svg" alt="MonGaz">
+      <span>MonGaz</span>
+    </div>
+    <div class="topbar-avatar" id="topbarAvatar">—</div>
+  </header>
+
+  <main>
+
+    <!-- ---------- ACCUEIL ---------- -->
+    <section class="page active" id="page-accueil">
+      <div class="page-title" id="accueilGreeting">Bonjour 👋</div>
+      <p class="page-sub">Voici l'état de votre bouteille de gaz.</p>
+
+      <div id="banner" class="banner"></div>
+
+      <div class="card bottle-card">
+        <span id="bottleStatusTag" class="bottle-status-tag tag-normal">NORMAL</span>
+        <div class="bottle-visual">
+          <svg viewBox="0 0 120 180">
+            <defs>
+              <clipPath id="fillClip">
+                <rect id="fillRect" x="18" y="40" width="84" height="128" rx="14"/>
+              </clipPath>
+              <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="fillStopTop" offset="0%" stop-color="#34D399"/>
+                <stop id="fillStopBottom" offset="100%" stop-color="#22B586"/>
+              </linearGradient>
+            </defs>
+
+            <!-- corps de la bouteille -->
+            <rect x="18" y="40" width="84" height="128" rx="14" fill="none" stroke="#3A4E70" stroke-width="3"/>
+            <rect x="38" y="20" width="44" height="24" rx="6" fill="none" stroke="#3A4E70" stroke-width="3"/>
+            <rect x="48" y="8" width="24" height="14" rx="3" fill="#3A4E70"/>
+
+            <!-- remplissage -->
+            <g clip-path="url(#fillClip)">
+              <rect id="fillLevel" x="18" y="168" width="84" height="0" fill="url(#fillGrad)"/>
+              <g id="waveGroup" transform="translate(0,168)">
+                <path id="wave1" class="fill-wave" d="M-22 0 Q -7 -6 8 0 T 38 0 T 68 0 T 98 0 T 128 0 V 20 H -22 Z" fill="rgba(255,255,255,0.20)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="bottle-pct" id="bottlePct">—</div>
+        <div class="bottle-kg" id="bottleKg">Chargement…</div>
+        <div class="bottle-brand" id="bottleBrand"></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-icon">💰</span>
+          <div class="stat-value" id="statLastAmount">—</div>
+          <div class="stat-label">Dernière recharge</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">📅</span>
+          <div class="stat-value" id="statLastDate">—</div>
+          <div class="stat-label">Date de recharge</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">📊</span>
+          <div class="stat-value" id="statConso">—</div>
+          <div class="stat-label">Consommation actuelle</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🔔</span>
+          <div class="stat-value" id="statEtat">—</div>
+          <div class="stat-label">État de la bouteille</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- HISTORIQUE ---------- -->
+    <section class="page" id="page-historique">
+      <div class="page-title">Historique</div>
+      <p class="page-sub">Toutes vos recharges de gaz.</p>
+
+      <div class="search-box">
+        <span class="icon">🔎</span>
+        <input id="searchHistory" type="text" placeholder="Rechercher par date ou montant…">
+      </div>
+
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ---------- RECHARGE ---------- -->
+    <section class="page" id="page-recharge">
+      <div class="page-title">Recharge</div>
+      <p class="page-sub">Entrez le montant payé pour calculer la quantité de gaz.</p>
+
+      <div class="card">
+        <div class="field" id="fMontant">
+          <label for="inMontant">Montant payé (FCFA)</label>
+          <input id="inMontant" type="number" min="1" placeholder="10000" inputmode="numeric">
+          <div class="field-error">Entrez un montant valide (supérieur à 0).</div>
+        </div>
+
+        <div class="recharge-result" id="rechargeResult">
+          <div class="kg-value" id="rechargeKg">0 kg</div>
+          <div class="kg-label">Quantité de gaz correspondante</div>
+        </div>
+
+        <button class="btn btn-secondary" id="btnCalculer">Calculer</button>
+        <div style="height:10px;"></div>
+        <button class="btn btn-primary" id="btnEnregistrerRecharge" disabled>Enregistrer la recharge</button>
+        <p class="tarif-note">Tarif appliqué : <span id="tarifAffiche">850</span> FCFA / kg</p>
+      </div>
+    </section>
+
+    <!-- ---------- ALERTES ---------- -->
+    <section class="page" id="page-alertes">
+      <div class="page-title">Alertes</div>
+      <p class="page-sub">Personnalisez les seuils de notification.</p>
+
+      <div class="card">
+        <div class="card-title">Seuils</div>
+        <div class="field" id="fSeuilFaible">
+          <label for="inSeuilFaible">Seuil faible (%)</label>
+          <input id="inSeuilFaible" type="number" min="1" max="99">
+          <div class="field-error">Le seuil faible doit être supérieur au seuil critique.</div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="inSeuilCritique">Seuil critique (%)</label>
+          <input id="inSeuilCritique" type="number" min="1" max="99">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Notifications</div>
+            <div class="setting-desc">Recevoir une alerte quand le seuil est atteint</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggleNotifAlertes">
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PROFIL ---------- -->
+    <section class="page" id="page-profil">
+      <div class="page-title">Profil</div>
+      <p class="page-sub">Vos informations personnelles.</p>
+
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-photo" id="profilePhoto">
+            <span id="profileInitials">—</span>
+            <input type="file" id="inPhoto" accept="image/*" style="display:none;">
+            <div class="edit-badge">✎</div>
+          </div>
+          <div class="profile-name" id="profileName">—</div>
+          <div class="profile-phone" id="profilePhone">—</div>
+        </div>
+
+        <div class="field">
+          <label for="pInNom">Nom</label>
+          <input id="pInNom" type="text" disabled>
+        </div>
+        <div class="field">
+          <label for="pInPrenom">Prénom</label>
+          <input id="pInPrenom" type="text" disabled>
+        </div>
+        <div class="field" id="fPTel" style="margin-bottom:16px;">
+          <label for="pInTel">Téléphone</label>
+          <input id="pInTel" type="tel" disabled>
+          <div class="field-error">Numéro invalide (10 chiffres attendus).</div>
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="pMarqueGaz">Marque de gaz</label>
+          <select id="pMarqueGaz" disabled>
+            <option value="petroci">Petroci</option>
+            <option value="oryx">Oryx Gaz</option>
+            <option value="salam">Salam Gaz</option>
+            <option value="petro_ivoire">Pétro Ivoire</option>
+            <option value="royal">Royal Gaz</option>
+            <option value="total">Total Gaz</option>
+            <option value="shell">Shell Gaz</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label for="pCapaciteGaz">Capacité de la bouteille</label>
+          <select id="pCapaciteGaz" disabled>
+            <option value="6">6 kg</option>
+            <option value="12.5">12,5 kg</option>
+            <option value="28">28 kg</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btnModifierProfil">Modifier</button>
+          <button class="btn btn-primary" id="btnSauvegarderProfil" style="display:none;">Sauvegarder</button>
+        </div>
+        <div style="height:10px;"></div>
+        <button class="btn btn-danger" id="btnDeconnexion">Déconnexion</button>
+      </div>
+    </section>
+
+    <!-- ---------- PARAMETRES ---------- -->
+    <section class="page" id="page-parametres">
+      <div class="page-title">Paramètres</div>
+      <p class="page-sub">Personnalisez votre expérience MonGaz.</p>
+
+      <div class="card">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Mode sombre</div>
+            <div class="setting-desc">Interface adaptée à la faible luminosité</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggleDarkMode">
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Notifications</div>
+            <div class="setting-desc">Alertes de niveau de gaz</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggleNotifParams">
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Langue</div>
+            <div class="setting-desc">Langue de l'interface</div>
+          </div>
+          <select id="selectLangue">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bouteille</div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="inCapacite">Capacité de la bouteille (kg)</label>
+          <input id="inCapacite" type="number" min="1" step="0.5">
+        </div>
+      </div>
+
+      <div class="card" id="installCard" style="display:none;">
+        <div class="card-title">Installation</div>
+        <button class="btn btn-primary" id="btnInstall">📲 Installer l'application</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Zone sensible</div>
+        <button class="btn btn-danger" id="btnReset">Réinitialiser l'application</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">À propos</div>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6;">
+          <b style="color:var(--text);">MonGaz</b> v1.0 — Application de suivi de consommation
+          de gaz domestique. Calcule automatiquement la quantité de gaz correspondant à
+          votre recharge et vous alerte avant que votre bouteille ne soit vide.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================== NAVIGATION ============================== -->
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-page="accueil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-btn" data-page="historique">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+      <span>Historique</span>
+    </button>
+    <button class="nav-btn" data-page="recharge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Recharge</span>
+    </button>
+    <button class="nav-btn" data-page="alertes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Alertes</span>
+    </button>
+    <button class="nav-btn" data-page="profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <span>Profil</span>
+    </button>
+    <button class="nav-btn" data-page="parametres">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
