@@ -1,0 +1,26 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFC15E"/>
+      <stop offset="100%" stop-color="#FF6B35"/>
+    </linearGradient>
+    <linearGradient id="bottleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A3B57"/>
+      <stop offset="100%" stop-color="#1A2740"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bouteille -->
+  <rect x="34" y="46" width="52" height="62" rx="10" fill="url(#bottleGrad)" stroke="#3A4E70" stroke-width="2"/>
+  <rect x="46" y="34" width="28" height="16" rx="4" fill="url(#bottleGrad)" stroke="#3A4E70" stroke-width="2"/>
+  <rect x="52" y="24" width="16" height="12" rx="3" fill="#3A4E70"/>
+  <circle cx="60" cy="20" r="5" fill="#3A4E70"/>
+
+  <!-- Flamme -->
+  <path d="M60 56
+           C 68 64, 71 72, 65 79
+           C 67 74, 63 71, 60 74
+           C 57 71, 53 74, 55 79
+           C 49 72, 52 64, 60 56 Z"
+        fill="url(#flameGrad)"/>
+</svg>
